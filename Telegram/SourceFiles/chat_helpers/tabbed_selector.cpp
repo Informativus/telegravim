@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "chat_helpers/tabbed_selector.h"
 
+#include "chat_helpers/tabbed_panel.h"
 #include "chat_helpers/emoji_list_widget.h"
 #include "chat_helpers/stickers_list_widget.h"
 #include "chat_helpers/gifs_list_widget.h"
@@ -1544,6 +1545,12 @@ bool TabbedSelector::vimKeymapFocusSearch() {
 		Core::VimKeymap::SetNormalMode(false);
 	}
 	return result;
+}
+
+bool TabbedSelector::vimKeymapOwnsKeyboard() const {
+	const auto panel = dynamic_cast<TabbedPanel*>(parentWidget());
+	return (panel && panel->isVisible())
+		|| (isVisible() && Ui::InFocusChain(this));
 }
 
 bool TabbedSelector::vimKeymapSearchHasFocus() const {

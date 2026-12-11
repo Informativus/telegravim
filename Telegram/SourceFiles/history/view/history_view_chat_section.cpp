@@ -1660,14 +1660,17 @@ bool ChatWidget::vimKeymapHandleKey(not_null<QKeyEvent*> e) {
 		_inner->setFocus(Qt::ShortcutFocusReason);
 		return true;
 	}
-	if (HandleComposeTextKey({
+	const auto panelOwnsKeyboard = selector->vimKeymapOwnsKeyboard();
+	const auto allowCompose = !selectorOpen || panelOwnsKeyboard
+		|| (field && Ui::InFocusChain(field));
+	if (allowCompose && HandleComposeTextKey({
 		.field = field,
 		.operation = _vimComposeOperator,
 		.visualMode = _vimComposeVisualMode,
 		.visualAnchor = _vimComposeVisualAnchor,
 		.pending = _vimComposePending,
 		.deleteTimer = _vimComposeDeleteTimer,
-		.panelOpen = selectorOpen,
+		.panelOpen = panelOwnsKeyboard,
 		.refreshCursor = [=] { vimKeymapRefreshComposeCursor(); },
 		.saveDraft = [=] { _composeControls->saveFieldToHistoryLocalDraft(); },
 		.canShowDeleteHints = [=] {

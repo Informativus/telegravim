@@ -9987,6 +9987,12 @@ bool HistoryWidget::vimKeymapPasteIntoComposer(not_null<QKeyEvent*> e) {
 bool HistoryWidget::vimKeymapHandleComposeTextKey(not_null<QKeyEvent*> e) {
 	const auto list = _list.get();
 	const auto selector = controller()->tabbedSelector();
+	const auto panelOwnsKeyboard = selector->vimKeymapOwnsKeyboard();
+	if (selector->isVisible() && !panelOwnsKeyboard
+		&& ((!_canSendTexts && !_editMsgId)
+			|| !_field || !Ui::InFocusChain(_field))) {
+		return false;
+	}
 	return Core::VimKeymap::HandleComposeTextKey({
 		.field = _field,
 		.operation = _vimKeymapComposeOperator,
@@ -9995,7 +10001,7 @@ bool HistoryWidget::vimKeymapHandleComposeTextKey(not_null<QKeyEvent*> e) {
 		.pending = _vimKeymapComposePending,
 		.deleteTimer = _vimKeymapComposeDeleteTimer,
 		.searchActive = _vimKeymapSearchInputMode,
-		.panelOpen = !selector->isHidden() && selector->isVisible(),
+		.panelOpen = panelOwnsKeyboard,
 		.refreshCursor = [=] { vimKeymapRefreshComposeCursor(); },
 		.saveDraft = [=] { saveDraftDelayed(); },
 		.canShowDeleteHints = [=] {
