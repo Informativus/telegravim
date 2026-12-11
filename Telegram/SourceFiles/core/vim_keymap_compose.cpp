@@ -1039,7 +1039,7 @@ bool HandleComposeTextKey(ComposeKeyContext context, not_null<QKeyEvent*> e) {
 		clearPending();
 		Core::VimKeymap::SetNormalMode(false);
 		focusField();
-		Core::VimKeymap::TraceKey(e, status);
+		Core::VimKeymap::TraceCommand(status, u"input mode"_q);
 		return true;
 	};
 	const auto startVisualMode = [&](bool line) {
