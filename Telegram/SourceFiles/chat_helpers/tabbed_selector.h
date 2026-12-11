@@ -201,6 +201,7 @@ public:
 	}
 
 	[[nodiscard]] bool vimKeymapHandleKey(not_null<QKeyEvent*> e);
+	[[nodiscard]] bool vimKeymapOwnsKeyboard() const;
 	[[nodiscard]] bool vimKeymapSearchHasFocus() const;
 	bool vimKeymapFocusPanel();
 	bool vimKeymapFocusSearch();
