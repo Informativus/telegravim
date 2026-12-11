@@ -594,6 +594,7 @@ HistoryWidget::HistoryWidget(
 		const auto selector = controller->tabbedSelector();
 		const auto selectorOpen = !selector->isHidden()
 			&& selector->isVisible();
+		const auto selectorOwnsKeyboard = selector->vimKeymapOwnsKeyboard();
 		const auto tabbedSearchHasFocus = selectorOpen
 			&& selector->vimKeymapSearchHasFocus();
 		if (vimKeymapHandleEscapeFieldState(e)) {
@@ -629,7 +630,7 @@ HistoryWidget::HistoryWidget(
 			});
 			return true;
 		} else if (!_vimKeymapSearchInputMode
-			&& !selectorOpen
+			&& !selectorOwnsKeyboard
 			&& !_vimKeymapComposeOperator
 			&& !_vimKeymapComposeVisualMode
 			&& !_vimKeymapComposePending
@@ -648,7 +649,7 @@ HistoryWidget::HistoryWidget(
 			Core::VimKeymap::TraceKey(e, u"bot button hints"_q);
 			return true;
 		} else if (!_vimKeymapSearchInputMode
-			&& !selectorOpen
+			&& !selectorOwnsKeyboard
 			&& !_vimKeymapComposeOperator
 			&& !_vimKeymapComposeVisualMode
 			&& !_vimKeymapComposePending
@@ -7170,10 +7171,9 @@ bool HistoryWidget::eventFilter(QObject *obj, QEvent *e) {
 	if (e->type() == QEvent::KeyPress) {
 		const auto k = static_cast<QKeyEvent*>(e);
 		const auto selector = controller()->tabbedSelector();
-		const auto selectorOpen = !selector->isHidden()
-			&& selector->isVisible();
+		const auto selectorOwnsKeyboard = selector->vimKeymapOwnsKeyboard();
 		if (!_vimKeymapSearchInputMode
-			&& !selectorOpen
+			&& !selectorOwnsKeyboard
 			&& !_vimKeymapComposeOperator
 			&& !_vimKeymapComposeVisualMode
 			&& !_vimKeymapComposePending
@@ -7182,7 +7182,7 @@ bool HistoryWidget::eventFilter(QObject *obj, QEvent *e) {
 			Core::VimKeymap::TraceKey(k, u"jump bottom"_q);
 			return true;
 		} else if (!_vimKeymapSearchInputMode
-			&& !selectorOpen
+			&& !selectorOwnsKeyboard
 			&& !_vimKeymapComposeOperator
 			&& !_vimKeymapComposeVisualMode
 			&& !_vimKeymapComposePending
@@ -9967,7 +9967,7 @@ bool HistoryWidget::vimKeymapPasteIntoComposer(not_null<QKeyEvent*> e) {
 		return false;
 	}
 	const auto selector = controller()->tabbedSelector();
-	if (!selector->isHidden() && selector->isVisible()) {
+	if (selector->vimKeymapOwnsKeyboard()) {
 		return false;
 	}
 	_vimKeymapComposeOperator = 0;

@@ -1645,7 +1645,8 @@ bool ChatWidget::vimKeymapHandleKey(not_null<QKeyEvent*> e) {
 		}
 		return true;
 	}
-	if (!selectorOpen && NormalMode() && field && field->isVisible()
+	const auto panelOwnsKeyboard = selector->vimKeymapOwnsKeyboard();
+	if (!panelOwnsKeyboard && NormalMode() && field && field->isVisible()
 		&& Bindings::IsSystemPaste(e)) {
 		_vimComposeOperator = _vimComposeVisualMode = _vimComposePending = 0;
 		_vimComposeVisualAnchor = -1;
@@ -1656,11 +1657,10 @@ bool ChatWidget::vimKeymapHandleKey(not_null<QKeyEvent*> e) {
 		_composeControls->saveFieldToHistoryLocalDraft();
 		return true;
 	}
-	if (!selectorOpen && !stateActive && _inner->vimKeymapHandleKey(e)) {
+	if (!panelOwnsKeyboard && !stateActive && _inner->vimKeymapHandleKey(e)) {
 		_inner->setFocus(Qt::ShortcutFocusReason);
 		return true;
 	}
-	const auto panelOwnsKeyboard = selector->vimKeymapOwnsKeyboard();
 	const auto allowCompose = !selectorOpen || panelOwnsKeyboard
 		|| (field && Ui::InFocusChain(field));
 	if (allowCompose && HandleComposeTextKey({
